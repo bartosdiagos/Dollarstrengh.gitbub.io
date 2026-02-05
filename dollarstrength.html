@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dollar Strength (Broad Trade-Weighted Index) — Last 30 Years</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b0d10;
+      --card: #12161b;
+      --text: #e7eef7;
+      --muted: #a9b4c1;
+      --border: rgba(255,255,255,.12);
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 18px 12px 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 6px 0;
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+    .sub {
+      margin: 0 0 14px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    canvas {
+      width: 100% !important;
+      height: 460px !important;
+    }
+    details {
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+      padding-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    a { color: inherit; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Dollar strength (broad trade-weighted index) — 1996–2025</h1>
+      <p class="sub">
+        Annual values. Higher means a stronger USD vs a broad basket of trading-partner currencies.
+      </p>
+
+      <div class="row">
+        <canvas id="chart"></canvas>
+      </div>
+
+      <details>
+        <summary>Data + method (important)</summary>
+        <p>
+          This chart uses two public FRED annual series from the Federal Reserve:
+        </p>
+        <ul>
+          <li><b>TWEXBANL</b> (Nominal Broad U.S. Dollar Index, goods-only, discontinued) for 1996–2019 (base 1997=100).</li>
+          <li><b>TWEXBGSANL</b> (Nominal Broad U.S. Dollar Index, goods &amp; services) for 2020–2025 (base 2006=100).</li>
+        </ul>
+        <p>
+          Because the base years differ, the 2020–2025 segment is <b>rescaled</b> onto the TWEXBANL level using the
+          average overlap ratio from 2006–2019. That keeps the series visually continuous, but it is still an approximation
+          (the two series are not identical by construction).
+        </p>
+        <p>
+          Sources:
+          <a href="https://fred.stlouisfed.org/data/TWEXBANL" target="_blank" rel="noopener">TWEXBANL table data</a> and
+          <a href="https://fred.stlouisfed.org/data/TWEXBGSANL" target="_blank" rel="noopener">TWEXBGSANL table data</a>.
+        </p>
+      </details>
+    </div>
+  </div>
+
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    const years = [1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+    const values = [97.4584, 104.3864, 115.9162, 116.1848, 119.5885, 126.0434, 126.767, 119.1863, 113.6907, 110.7992, 108.6602, 103.5196, 99.8313, 105.5706, 101.7698, 97.0541, 99.7918, 100.8929, 103.9979, 117.0766, 122.3552, 122.0689, 122.9116, 128.6422, 128.7365, 123.6379, 131.9319, 131.6967, 134.6626, 134.5106];
+
+    const ctx = document.getElementById('chart').getContext('2d');
+
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [{
+          label: 'Dollar strength index (annual)',
+          data: values,
+          borderWidth: 2,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          tension: 0.15
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: true },
+          tooltip: { callbacks: {
+            title: (items) => 'Year: ' + items[0].label,
+            label: (item) => 'Index: ' + Number(item.raw).toFixed(2)
+          } }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Year' },
+            ticks: { maxRotation: 0 }
+          },
+          y: {
+            title: { display: true, text: 'Index level (rescaled for continuity)' },
+            beginAtZero: false
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
